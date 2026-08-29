@@ -1,32 +1,34 @@
-import { AppShell } from '@/components/shell/app-shell';
 import { PageHeader } from '@/components/shell/page-header';
 import { Panel, PanelBar, PanelBody } from '@/components/ui/panel';
 import { StatusDot } from '@/components/ui/status-dot';
+import { requireSession } from '@/features/auth/session';
 
 export const dynamic = 'force-dynamic';
 
 const buildStatus = [
   { phase: '01', name: 'Bootstrap and skeleton', state: 'complete' as const },
-  { phase: '02', name: 'Auth, tenancy, roles, audit', state: 'next' as const },
+  { phase: '02', name: 'Auth, tenancy, roles, audit', state: 'complete' as const },
   { phase: '03', name: 'Questionnaire engine', state: 'blocked' as const },
   { phase: '04', name: 'Determination engine', state: 'blocked' as const },
   { phase: '05', name: 'Results, snapshot, report PDF', state: 'blocked' as const },
 ];
 
-const stateTone = {
-  complete: 'ok',
-  next: 'warn',
-  blocked: 'idle',
-} as const;
+const stateTone = { complete: 'ok', next: 'warn', blocked: 'idle' } as const;
 
-export default function DashboardPage() {
-  const env = process.env.APP_ENV ?? 'development';
+export default async function DashboardPage() {
+  const context = await requireSession();
+
   return (
-    <AppShell env={env}>
-      <PageHeader eyebrow="Overview" title="Dashboard" reference="REF PORTAL/000">
+    <>
+      <PageHeader
+        eyebrow="Overview"
+        title="Dashboard"
+        reference={`REF ${context.org.id.slice(0, 8).toUpperCase()}`}
+      >
         <p>
-          The shell is in place. Screens arrive phase by phase, and nothing here reports a
-          compliance position until the rule engine and its rule pack exist.
+          Acting for <span className="font-semibold">{context.org.name}</span> as{' '}
+          <span className="mono">{context.role}</span>. Nothing here reports a compliance position
+          until the rule engine and its rule pack exist.
         </p>
       </PageHeader>
 
@@ -62,10 +64,6 @@ export default function DashboardPage() {
           </PanelBody>
         </Panel>
       </div>
-
-      <p className="text-ink-faint mt-6 font-sans text-[12px]">
-        Health check at <span className="mono">/api/health</span>.
-      </p>
-    </AppShell>
+    </>
   );
 }

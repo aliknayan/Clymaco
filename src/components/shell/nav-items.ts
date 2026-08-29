@@ -1,4 +1,5 @@
 import type { Route } from 'next';
+import type { Role } from '@/features/auth/roles';
 
 /** A screen that exists today. */
 export type LiveNavItem = { key: string; label: string; status: 'live'; href: Route };
@@ -8,12 +9,21 @@ export type PendingNavItem = { key: string; label: string; status: 'pending'; hi
 
 export type NavItem = LiveNavItem | PendingNavItem;
 
-export type NavGroup = { heading: string; items: NavItem[] };
+export type NavGroup = {
+  heading: string;
+  items: NavItem[];
+  /** Omitted means every role sees the group. */
+  roles?: readonly Role[];
+};
 
 /**
  * Left navigation. Pending items carry the phase that will deliver them, so
  * the shell shows the shape of the product without pretending screens exist.
  */
+export function visibleGroups(role: Role): NavGroup[] {
+  return navGroups.filter((group) => !group.roles || group.roles.includes(role));
+}
+
 export const navGroups: NavGroup[] = [
   {
     heading: 'Overview',
@@ -41,10 +51,11 @@ export const navGroups: NavGroup[] = [
   },
   {
     heading: 'Administration',
+    roles: ['PLATFORM_ADMIN', 'CONSULTANT'],
     items: [
       { key: 'rules', label: 'Rules', status: 'pending', hint: 'phase 4' },
       { key: 'materials', label: 'Materials', status: 'pending', hint: 'phase 7' },
-      { key: 'audit', label: 'Audit log', status: 'pending', hint: 'phase 2' },
+      { key: 'audit', label: 'Audit log', status: 'live', href: '/admin/audit' },
     ],
   },
 ];

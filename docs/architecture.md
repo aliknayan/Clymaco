@@ -11,9 +11,11 @@ drizzle/                     generated migrations, checked in, never edited afte
 seed/                        rules, questionnaires and reference data as JSON, loaded by pnpm db:seed
 src/
   app/                       routes only, thin. App Router
+    (auth)/                  sign in and the magic link landing
+    (portal)/                authenticated workspace, guarded by its layout
     (public)/                unauthenticated: /check and the free snapshot        phase 3
-    (portal)/                authenticated workspace                              phase 2
     (print)/                 print styled routes that Playwright renders to PDF   phase 5
+    api/auth/[...nextauth]/  Auth.js route handler
     api/health/              database reachability probe
   components/
     ui/                      house primitives (button, panel, status dot, table)
@@ -50,7 +52,12 @@ tests. Shared code moves to `src/lib` only once a second slice needs it.
 
 - The verdict path is pure. `evaluate(facts, ruleset)` does no I/O, makes no network
   call and reads no clock. Everything time dependent is passed in as a fact.
-- Reads of tenant data go through a scoped helper. An unscoped read is a bug, and
-  phase 2 makes it hard to write one by accident.
+- Reads of tenant data go through TenantDb, which injects the org predicate and
+  removes orgId from insert payloads. A feature file that imports the raw client
+  must carry a `@cross-org` comment, and a test enforces it.
+- Identity is resolved once per request into an ActiveContext (user, org, role).
+  Nothing below that layer re-reads cookies or the session table.
+- Sessions live in the database, not in a token, so a revoked membership takes
+  effect on the next request.
 - Money in paise, weights in integer milligrams internally and displayed in grams,
   dates as UTC ISO strings.

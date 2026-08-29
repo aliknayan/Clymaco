@@ -39,14 +39,16 @@ pnpm dev                       # http://localhost:3000
 
 ### Minimum .env.local
 
-Only the database is required to run phase 1. Every other variable in `.env.example`
-belongs to a later phase and is optional until that phase lands.
+The database and an auth secret are required. Everything else in `.env.example`
+belongs to a later phase, or is optional in development.
 
 ```
 DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
 DATABASE_URL_UNPOOLED="postgresql://user:password@host/dbname?sslmode=require"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 APP_ENV="development"
+AUTH_SECRET="generate with: openssl rand -base64 32"
+AUTH_URL="http://localhost:3000"
 ```
 
 On Neon, `DATABASE_URL` is the pooled string (host contains `-pooler`) and
@@ -59,6 +61,45 @@ createdb clymaco_dev
 DATABASE_URL="postgresql://localhost:5432/clymaco_dev"
 ```
 
+### First sign in
+
+Access is by invitation: a sign in link is only issued to an address that already
+holds a membership, so seed one first.
+
+```bash
+SEED_PLATFORM_ADMIN_EMAIL=you@clymaco.com pnpm db:seed
+pnpm dev
+```
+
+Then open `/signin` and ask for a link. With `RESEND_API_KEY` unset, the link is
+printed to the server console instead of being emailed, which is the intended
+development path. It is refused outright in a production build, so a deployment
+without a Resend key fails loudly rather than silently locking everybody out.
+
+Google sign in appears only when `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set.
+The callback URL to register with Google is
+`{NEXT_PUBLIC_APP_URL}/api/auth/callback/google`.
+
+### Roles and tenancy
+
+| Role             | Sees                                                                           |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `PLATFORM_ADMIN` | Clymaco org, may act for any client org, plus rule and material administration |
+| `CONSULTANT`     | Clymaco org, may act for any client org                                        |
+| `CLIENT_ADMIN`   | Its own org only                                                               |
+| `CLIENT_USER`    | Its own org only                                                               |
+| `BUYER_READONLY` | Only packs shared with it (phase 11)                                           |
+
+Clymaco staff pick the org they are acting for from the switcher in the top bar,
+and that choice is recorded on every audit row. Client users have no switcher, and
+the server refuses a switch regardless of what is submitted.
+
+Client data is read and written through `TenantDb` (`src/lib/db/tenant.ts`), which
+adds the org predicate itself and strips `orgId` from insert payloads so it cannot
+be set by a caller. A feature file that reaches for the raw client instead must
+carry a `@cross-org` comment saying why, and `tests/tenant-scoping.test.ts` fails
+the build if it does not.
+
 ### Verify the install
 
 ```bash
@@ -70,6 +111,9 @@ curl -s localhost:3000/api/health
 
 `/api/health` returns 200 with the query latency when the database is reachable, and
 503 with the reason when it is not. It is the deploy smoke check.
+
+The test suite needs no database of its own. Tenancy and audit tests run against
+PGlite, an in process Postgres, built from the checked in migrations.
 
 ## Commands
 

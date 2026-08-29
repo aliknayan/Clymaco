@@ -1,12 +1,21 @@
+import type { ActiveContext } from '@/features/auth/context';
 import { LeftNav } from './left-nav';
 import { TopBar } from './top-bar';
 
-export function AppShell({ env, children }: { env: string; children: React.ReactNode }) {
+export function AppShell({
+  env,
+  context,
+  children,
+}: {
+  env: string;
+  context: ActiveContext;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex min-h-screen flex-col">
-      <TopBar env={env} />
+      <TopBar env={env} context={context} />
       <div className="flex flex-1">
-        <LeftNav />
+        <LeftNav role={context.role} />
         <main className="min-w-0 flex-1 px-6 py-6">{children}</main>
       </div>
       <footer className="border-rule text-ink-faint border-t px-6 py-3">

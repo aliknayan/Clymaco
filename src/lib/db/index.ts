@@ -1,9 +1,14 @@
-import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { serverEnv } from '@/lib/env';
 import * as schema from './schema';
 
-export type Db = PostgresJsDatabase<typeof schema>;
+/**
+ * Widened to the dialect neutral Drizzle handle so the same helpers run
+ * against postgres-js in the application and against PGlite in tests.
+ */
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 type Globals = typeof globalThis & {
   __clymacoSql?: ReturnType<typeof postgres>;
@@ -31,9 +36,12 @@ export function getDb(): Db {
 /** Convenience handle. Resolves to the lazily created client on first access. */
 export const db: Db = new Proxy({} as Db, {
   get(_target, property) {
-    const instance = getDb() as unknown as Record<string | symbol, unknown>;
-    const value = instance[property];
-    return typeof value === 'function' ? value.bind(instance) : value;
+    const instance = getDb();
+    const value = (instance as unknown as Record<string | symbol, unknown>)[property];
+    // `constructor` is forwarded unbound: Drizzle's is() checks the static
+    // entityKind on it, and a bound function does not carry statics.
+    if (typeof value === 'function' && property !== 'constructor') return value.bind(instance);
+    return value;
   },
 });
 

@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { navGroups } from './nav-items';
+import type { Role } from '@/features/auth/roles';
+import { visibleGroups } from './nav-items';
 
-export function LeftNav() {
+export function LeftNav({ role }: { role: Role }) {
+  const groups = visibleGroups(role);
   return (
     <nav aria-label="Sections" className="border-rule bg-paper w-56 shrink-0 border-r">
       <div className="sticky top-0 px-3 py-4">
-        {navGroups.map((group) => (
+        {groups.map((group) => (
           <div key={group.heading} className="mb-5">
             <p className="label px-2 pb-1.5">{group.heading}</p>
             <ul>

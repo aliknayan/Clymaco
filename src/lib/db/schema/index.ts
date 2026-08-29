@@ -1,8 +1,5 @@
 /**
- * Schema barrel.
- *
- * Domain tables land here from phase 2 onward (org, membership, audit_log,
- * then rule, determination, obligation and the client workspace tables).
- * Phase 1 deliberately defines none.
+ * Schema barrel. Every table in the application is re-exported here, and this
+ * file is what drizzle-kit reads to generate migrations.
  */
-export {};
+export * from '@/features/auth/schema';

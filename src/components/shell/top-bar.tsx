@@ -1,11 +1,10 @@
 import Link from 'next/link';
+import { signOutAction } from '@/features/auth/actions';
+import type { ActiveContext } from '@/features/auth/context';
+import { isStaffRole } from '@/features/auth/roles';
+import { OrgSwitcher } from './org-switcher';
 
-/**
- * Top bar. The org switcher and the signed-in user land here in phase 2,
- * where identity exists. Until then the right-hand slot carries the build
- * environment so it is never ambiguous which database you are looking at.
- */
-export function TopBar({ env }: { env: string }) {
+export function TopBar({ env, context }: { env: string; context: ActiveContext }) {
   return (
     <header className="border-rule bg-house-deep text-ink-inverse border-b">
       <div className="flex h-12 items-center justify-between gap-6 px-4">
@@ -14,10 +13,21 @@ export function TopBar({ env }: { env: string }) {
             Clymaco
           </Link>
           <span className="mono text-[11px] opacity-70">EPR PORTAL</span>
-        </div>
-        <div className="flex items-center gap-4">
           <span className="mono text-[11px] opacity-70">ENV {env.toUpperCase()}</span>
-          <span className="mono text-[11px] opacity-70">SIGN IN, PHASE 2</span>
+        </div>
+
+        <div className="flex items-center gap-5">
+          {isStaffRole(context.role) ? (
+            <OrgSwitcher active={context.org} available={context.available} />
+          ) : (
+            <span className="mono text-[11px] opacity-70">{context.org.name.toUpperCase()}</span>
+          )}
+          <span className="mono text-[11px] opacity-70">{context.role}</span>
+          <form action={signOutAction}>
+            <button type="submit" className="mono text-[11px] underline opacity-70">
+              SIGN OUT
+            </button>
+          </form>
         </div>
       </div>
     </header>
