@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   Clymaco house style.
+   Ledger aesthetic: dense, typographic, document-like. Rules not shadows,
+   square corners not pills, tabular figures for anything countable.
+   Token values are fixed by CLAUDE.md and are not to be adjusted per screen.
+--------------------------------------------------------------------------- */
+
+@theme {
+  /* Surfaces */
+  --color-paper: #e6e9e2;
+  --color-paper-raised: #f1f3ed;
+  --color-paper-sunken: #dcdfd6;
+  --color-field: #0f231c;
+
+  /* Ink */
+  --color-ink: #0f231c;
+  --color-ink-muted: #45564f;
+  --color-ink-faint: #6d7c75;
+  --color-ink-inverse: #e6e9e2;
+
+  /* House greens */
+  --color-house: #1a7a54;
+  --color-house-deep: #0f3d2e;
+
+  /* Verdict and status */
+  --color-amber: #b4741a;
+  --color-red: #8c2f1e;
+
+  /* Rules */
+  --color-rule: rgba(15, 35, 28, 0.18);
+  --color-rule-soft: rgba(15, 35, 28, 0.1);
+  --color-rule-inverse: rgba(230, 233, 226, 0.22);
+
+  /* Type */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Square by default. The house style has no pills. */
+  --radius-none: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background: var(--color-house);
+    color: var(--color-ink-inverse);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-house);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Small caps section label, as used on the site and in the book. */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  /* Identifiers, codes, references. */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Figure row with a dotted leader between label and value. */
+  .figrow {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+  }
+
+  .figrow > .leader {
+    flex: 1 1 auto;
+    border-bottom: 1px dotted var(--color-rule);
+    transform: translateY(-0.25rem);
+  }
+
+  .figrow > .value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Register table: the default table look across the portal. */
+  .register {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .register thead th {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-ink-faint);
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  .register tbody td {
+    border-bottom: 1px solid var(--color-rule-soft);
+    padding: 0.55rem 0.75rem;
+    vertical-align: top;
+  }
+
+  .register tbody tr:hover {
+    background: var(--color-paper-raised);
+  }
+}
