@@ -7,23 +7,21 @@
 | `architecture.md`   | Folder structure, phase map, and the conventions that are not obvious from CLAUDE.md.                                                                                               | Build                         |
 | `facts.md`          | Every fact key the rule engine can read, with type and possible values. Written in phase 4.                                                                                         | Build                         |
 
-## The missing specification
+## Where the law comes from
 
-`docs/legal-spec.md` is referenced by CLAUDE.md rule 1 and by phases 3, 4, 5, 6, 8
-and 10. It is not in the repository. Nothing that depends on it has been written,
-and nothing in it has been reconstructed from memory or inference, because a
-plausible reconstruction of a legal rule is worse than no rule at all.
+`docs/legal-spec.md` deliberately contains no law. Section 8 of it lists what is
+absent, and every one of those is operator input:
 
-To unblock, copy the specification in:
+1. Thresholds, per market.
+2. Filing deadlines and frequencies, per market and stream.
+3. Obligated party tests for real jurisdictions.
+4. Citations, legal references and source URLs.
+5. Local material codes and fee bands.
+6. Which streams are regulated in which market.
 
-```bash
-cp path/to/exporter-epr-platform-spec.md docs/legal-spec.md
-```
+These enter as seed data under `seed/rules/` and `seed/deadlines/`, each row with
+a `source_url` and a `verified_on` date. The phase 4 seed loader rejects any rule
+without both. `seed/rules/README.md` carries the authoring format.
 
-The build reads these parts of it:
-
-- Section 1 and section 7.3: the determination model and the JSON rule predicate format (phase 4)
-- Section 2: the Stage 0 to Stage 5 question set (phase 3)
-- Section 3: the Liability Register field set (phase 5)
-- Section 6: the filing frequency table behind the deadline calendar (phase 10)
-- Section 7.2: the product, packaging, material and evidence tables (phases 6 and 7)
+The rule pack is the long pole and it is not a coding task. The build cannot start
+it, cannot check it and cannot fill a gap in it.

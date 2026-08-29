@@ -13,9 +13,13 @@ their exporter clients, plus read-only access for those clients' overseas buyers
 ## Non-negotiable rules
 
 1. **Never invent a legal rule.** All jurisdiction rules, thresholds, deadlines,
-   verdicts and citations come from `docs/legal-spec.md` or from seed data supplied
-   by the operator. If a rule is missing, raise it as a TODO and stop. Do not
-   approximate, do not infer from training data, do not fill gaps.
+   and citations come from seed data supplied by the operator, with a `source_url`
+   and a `verified_on` date. If a rule is missing, raise it as a TODO and stop. Do
+   not approximate, do not infer from training data, do not fill gaps.
+   `docs/legal-spec.md` holds the structure (question set, predicate format, field
+   sets, enumerations) and was authored by the build. Every legal cell in it is
+   marked `TODO(operator)` and is empty. A structural decision may be taken there.
+   A legal one may not, in that file or anywhere else.
 2. **No LLM in the verdict path.** Determinations are produced by a deterministic
    rule engine over stored rules. Language models may draft text, extract data from
    uploaded documents and explain results, never decide them.
