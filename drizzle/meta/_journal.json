@@ -8,6 +8,13 @@
       "when": 1788021569480,
       "tag": "0000_friendly_centennial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788023127682,
+      "tag": "0001_futuristic_the_hand",
+      "breakpoints": true
     }
   ]
 }

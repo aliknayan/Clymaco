@@ -3,3 +3,4 @@
  * file is what drizzle-kit reads to generate migrations.
  */
 export * from '@/features/auth/schema';
+export * from '@/features/diagnostic/schema';

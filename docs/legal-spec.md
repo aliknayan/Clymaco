@@ -177,6 +177,12 @@ determination stage.
 
 The email is captured here, at the end, immediately before the result. Not before.
 
+Question types in v1: `text`, `textarea`, `email`, `tel`, `single_select`,
+`multi_select`, `country_multi_select`. Per country repetition is a property of a
+stage, not a question type, because it is the stage that repeats and its questions
+that come along. `matrix` and `file_upload` are not implemented until a
+questionnaire declares one, so the engine carries no unused machinery.
+
 ### 2.1 Volume bands
 
 Bands are for triage only. They are not thresholds, they carry no legal meaning,
