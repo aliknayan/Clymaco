@@ -130,6 +130,25 @@ PGlite, an in process Postgres, built from the checked in migrations.
 | `pnpm db:studio`   | Drizzle Studio                                |
 | `pnpm db:seed`     | Load `seed/` reference data (from phase 4)    |
 
+## How a determination is produced
+
+1. The public diagnostic at `/check` stores a `diagnostic_response`.
+2. The fact extractor turns the answers into candidate scopes, one per market,
+   stream and channel, each with a flat fact object. Unanswered questions become
+   absent facts, never defaults.
+3. The engine evaluates the rules for each scope. It is a pure function of the
+   facts and the ruleset: no clock, no database, no network, no model. The
+   evaluation date is passed in.
+4. A fact nobody supplied is unknown, not false. A rule reading one does not fire
+   and the obligation records which facts were missing.
+5. Two rules that disagree produce verdict D with both recorded. The engine never
+   picks a side, and no rule may author D itself.
+6. The determination stores the fact snapshot and the ruleset version, so
+   re-running it later applies exactly the rules that were applied then.
+
+`docs/facts.md` lists every fact a rule may read, and is generated from the code
+by `pnpm docs:facts`. A rule reading anything else does not load.
+
 ## Conventions
 
 See `CLAUDE.md` for the full set. The ones that bite most often:

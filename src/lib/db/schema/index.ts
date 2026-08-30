@@ -4,3 +4,4 @@
  */
 export * from '@/features/auth/schema';
 export * from '@/features/diagnostic/schema';
+export * from '@/features/determination/schema';

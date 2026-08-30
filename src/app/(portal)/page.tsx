@@ -8,9 +8,9 @@ export const dynamic = 'force-dynamic';
 const buildStatus = [
   { phase: '01', name: 'Bootstrap and skeleton', state: 'complete' as const },
   { phase: '02', name: 'Auth, tenancy, roles, audit', state: 'complete' as const },
-  { phase: '03', name: 'Questionnaire engine', state: 'blocked' as const },
-  { phase: '04', name: 'Determination engine', state: 'blocked' as const },
-  { phase: '05', name: 'Results, snapshot, report PDF', state: 'blocked' as const },
+  { phase: '03', name: 'Questionnaire engine', state: 'complete' as const },
+  { phase: '04', name: 'Determination engine', state: 'complete' as const },
+  { phase: '05', name: 'Results, snapshot, report PDF', state: 'next' as const },
 ];
 
 const stateTone = { complete: 'ok', next: 'warn', blocked: 'idle' } as const;
@@ -55,10 +55,12 @@ export default async function DashboardPage() {
           <PanelBody>
             <ul className="text-ink-muted list-inside list-disc space-y-1.5">
               <li>
-                <span className="text-ink">docs/legal-spec.md is missing.</span> Phases 3, 4 and 5
-                cannot start without it, see docs/open-questions.md.
+                <span className="text-ink">The rule pack is empty.</span> Until it is authored,
+                every obligation comes out as verdict D saying the pack does not cover it. See
+                seed/rules/README.md.
               </li>
-              <li>Rule pack (EU, DE, FR, GB and three US states) to be authored with citations.</li>
+              <li>Filing frequencies and deadlines, per market and stream, with sources.</li>
+              <li>Local material codes and fee bands per market.</li>
               <li>Connection strings and API keys for Neon, Resend, R2 and Sentry.</li>
             </ul>
           </PanelBody>

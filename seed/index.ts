@@ -1,9 +1,15 @@
 import 'dotenv/config';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { memberships, orgs, users } from '../src/features/auth/schema';
 import type { Role } from '../src/features/auth/roles';
+import { parseRuleFile } from '../src/features/determination/rule-file';
+import { computeRulesetVersion, ruleIdsOf } from '../src/features/determination/ruleset';
+import { rules as rulesTable, rulesets } from '../src/features/determination/schema';
+import type { Rule } from '../src/features/determination/engine';
 
 /**
  * Reference data loader.
@@ -86,10 +92,84 @@ async function main() {
       );
     }
 
+    await seedRules(db);
+
     console.log('seed complete');
   } finally {
     await sql.end();
   }
+}
+
+/**
+ * Loads the rule pack.
+ *
+ * Every rule is validated before anything is written, and a single bad rule
+ * fails the whole run. A partially loaded pack is worse than no pack: it would
+ * produce determinations that look complete and are not.
+ *
+ * Files whose name starts with an underscore are skipped. That is how the
+ * format example ships without pretending to be law.
+ */
+async function seedRules(db: ReturnType<typeof drizzle>) {
+  const dir = new URL('./rules/', import.meta.url).pathname;
+  const files = readdirSync(dir)
+    .filter((name) => name.endsWith('.json') && !name.startsWith('_'))
+    .sort();
+
+  if (files.length === 0) {
+    console.log('');
+    console.log('no rule files in seed/rules. The determination engine has nothing to apply,');
+    console.log('so every obligation will come out as verdict D with an open item saying the');
+    console.log('rule pack does not cover it. See seed/rules/README.md to author the pack.');
+    console.log('');
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const loaded: Rule[] = [];
+
+  for (const file of files) {
+    const parsed: unknown = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+    const fromFile = parseRuleFile(parsed, { today });
+    console.log(`${file}: ${fromFile.length} rules`);
+    loaded.push(...fromFile);
+  }
+
+  const ids = new Set<string>();
+  for (const rule of loaded) {
+    if (ids.has(rule.id)) throw new Error(`rule ${rule.id} appears in more than one file`);
+    ids.add(rule.id);
+  }
+
+  await db
+    .insert(rulesTable)
+    .values(
+      loaded.map((rule) => ({
+        id: rule.id,
+        key: rule.key,
+        version: rule.version,
+        marketCode: rule.marketCode,
+        streamCode: rule.streamCode,
+        ruleType: rule.ruleType,
+        logic: rule.logic,
+        effect: rule.effect,
+        legalRef: rule.legalRef,
+        sourceUrl: rule.sourceUrl,
+        verifiedOn: rule.verifiedOn,
+        effectiveFrom: rule.effectiveFrom,
+        effectiveTo: rule.effectiveTo,
+        confidence: rule.confidence,
+      })),
+    )
+    .onConflictDoNothing();
+
+  const version = computeRulesetVersion(loaded);
+  await db
+    .insert(rulesets)
+    .values({ version, ruleIds: ruleIdsOf(loaded), note: `seeded from ${files.length} files` })
+    .onConflictDoNothing();
+
+  console.log(`ruleset ${version} published with ${loaded.length} rules`);
 }
 
 main().catch((error: unknown) => {

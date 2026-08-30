@@ -35,7 +35,8 @@ export const navGroups: NavGroup[] = [
   {
     heading: 'Determination',
     items: [
-      { key: 'diagnostics', label: 'Diagnostics', status: 'pending', hint: 'phase 3' },
+      { key: 'check', label: 'Public check', status: 'live', href: '/check' },
+      { key: 'diagnostics', label: 'Diagnostics', status: 'pending', hint: 'phase 5' },
       { key: 'register', label: 'Liability register', status: 'pending', hint: 'phase 5' },
       { key: 'documents', label: 'Documents', status: 'pending', hint: 'phase 5' },
     ],
@@ -53,7 +54,7 @@ export const navGroups: NavGroup[] = [
     heading: 'Administration',
     roles: ['PLATFORM_ADMIN', 'CONSULTANT'],
     items: [
-      { key: 'rules', label: 'Rules', status: 'pending', hint: 'phase 4' },
+      { key: 'rules', label: 'Rules', status: 'live', href: '/admin/rules' },
       { key: 'materials', label: 'Materials', status: 'pending', hint: 'phase 7' },
       { key: 'audit', label: 'Audit log', status: 'live', href: '/admin/audit' },
     ],
