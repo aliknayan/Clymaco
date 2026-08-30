@@ -1,0 +1,30 @@
+{
+  "note": "Format example only. Filenames beginning with an underscore are skipped by the loader, and this one would be refused anyway because its citations are placeholders. Copy it, do not edit it.",
+  "rules": [
+    {
+      "key": "xx-example-producer-c",
+      "version": 1,
+      "market_code": "XX-EXAMPLE",
+      "stream_code": "PKG_HOUSEHOLD",
+      "rule_type": "producer_test",
+      "logic": {
+        "all": [
+          {
+            "fact": "scope.channel",
+            "op": "in",
+            "value": ["IMPORTER_OF_RECORD", "DISTRIBUTOR"]
+          },
+          { "fact": "org.established_in_market", "op": "eq", "value": false }
+        ]
+      },
+      "effect": {
+        "verdict": "C",
+        "obligated_party": "The buyer that imports the goods"
+      },
+      "legal_ref": "TODO(operator)",
+      "source_url": "TODO(operator)",
+      "verified_on": "1970-01-01",
+      "confidence": "low"
+    }
+  ]
+}

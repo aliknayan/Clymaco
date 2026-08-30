@@ -1,0 +1,317 @@
+{
+  "id": "exposure",
+  "version": "v1",
+  "title": "Does this apply to me?",
+  "intro": "Six short steps. No jargon, no payment, and we ask for your email only at the end.",
+  "stages": [
+    {
+      "id": "about_you",
+      "title": "About you",
+      "questions": [
+        {
+          "id": "company_name",
+          "type": "text",
+          "label": "What is the name of your company?",
+          "required": true,
+          "maxLength": 200
+        },
+        {
+          "id": "country",
+          "type": "single_select",
+          "label": "Where are you based?",
+          "required": true,
+          "options": [
+            { "value": "IN", "label": "India" },
+            { "value": "BD", "label": "Bangladesh" },
+            { "value": "LK", "label": "Sri Lanka" },
+            { "value": "VN", "label": "Vietnam" },
+            { "value": "CN", "label": "China" },
+            { "value": "OTHER", "label": "Somewhere else" }
+          ]
+        },
+        {
+          "id": "role",
+          "type": "single_select",
+          "label": "What best describes you?",
+          "help": "Pick the one that fits most of your business.",
+          "required": true,
+          "options": [
+            { "value": "MANUFACTURER_EXPORTER", "label": "We make the goods and export them" },
+            { "value": "TRADING_HOUSE", "label": "We buy from factories and export" },
+            { "value": "BRAND_OWNER", "label": "The goods carry our own brand" },
+            { "value": "BUYING_AGENT", "label": "We are an agent for overseas buyers" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "markets",
+      "title": "Where the goods go",
+      "questions": [
+        {
+          "id": "markets",
+          "type": "country_multi_select",
+          "label": "Which countries do you sell to?",
+          "help": "Tick every country your goods end up in, including through a buying house.",
+          "required": true,
+          "min": 1,
+          "options": [
+            { "value": "DE", "label": "Germany" },
+            { "value": "FR", "label": "France" },
+            { "value": "IT", "label": "Italy" },
+            { "value": "ES", "label": "Spain" },
+            { "value": "NL", "label": "Netherlands" },
+            { "value": "BE", "label": "Belgium" },
+            { "value": "PL", "label": "Poland" },
+            { "value": "SE", "label": "Sweden" },
+            { "value": "AT", "label": "Austria" },
+            { "value": "IE", "label": "Ireland" },
+            { "value": "GB", "label": "United Kingdom" },
+            { "value": "US", "label": "United States" },
+            { "value": "OTHER_EU", "label": "Somewhere else in Europe" },
+            { "value": "OTHER", "label": "Somewhere else" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "title": "Who receives the goods",
+      "repeat": { "over": "markets", "as": "country" },
+      "questions": [
+        {
+          "id": "channel",
+          "type": "single_select",
+          "label": "In {country}, who do you sell to?",
+          "help": "Pick the main one. This is the answer that decides whose duty it is.",
+          "required": true,
+          "options": [
+            {
+              "value": "IMPORTER_OF_RECORD",
+              "label": "A buyer there who imports the goods in their own name"
+            },
+            { "value": "DISTRIBUTOR", "label": "A wholesaler or a shop chain there" },
+            {
+              "value": "MARKETPLACE_THIRD_PARTY",
+              "label": "Shoppers, through a marketplace like Amazon"
+            },
+            { "value": "DIRECT_TO_CONSUMER", "label": "Shoppers, on our own website" },
+            { "value": "PRIVATE_LABEL", "label": "A buyer who puts their own brand on the goods" },
+            { "value": "OTHER", "label": "Something else" }
+          ]
+        },
+        {
+          "id": "brand_on_pack",
+          "type": "single_select",
+          "label": "In {country}, whose name is on the product or the pack?",
+          "required": true,
+          "options": [
+            { "value": "OURS", "label": "Ours" },
+            { "value": "BUYERS", "label": "The buyer's" },
+            { "value": "BOTH", "label": "Both" },
+            { "value": "NONE", "label": "No brand at all" }
+          ]
+        },
+        {
+          "id": "volume_band",
+          "type": "single_select",
+          "label": "Roughly how much do you send to {country} in a year?",
+          "help": "A rough answer is fine. We measure it properly later.",
+          "required": true,
+          "options": [
+            { "value": "lt_1_container", "label": "Less than a full container" },
+            { "value": "1_to_5_containers", "label": "One to five containers" },
+            { "value": "6_to_20_containers", "label": "Six to twenty containers" },
+            { "value": "gt_20_containers", "label": "More than twenty containers" },
+            { "value": "unknown", "label": "Not sure" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goods",
+      "title": "What you ship",
+      "repeat": { "over": "markets", "as": "country" },
+      "questions": [
+        {
+          "id": "goods",
+          "type": "multi_select",
+          "label": "What do you send to {country}?",
+          "help": "Tick everything that applies. If your goods just travel in a carton, tick the first one.",
+          "required": true,
+          "min": 1,
+          "options": [
+            {
+              "value": "PACKAGED_GOODS",
+              "label": "Goods in a carton or a bag, nothing electrical"
+            },
+            { "value": "ELECTRICAL", "label": "Anything with a plug, a motor or a chip" },
+            { "value": "BATTERY", "label": "Anything containing a battery or a cell" },
+            { "value": "TEXTILE", "label": "Clothing, home textiles or footwear" },
+            {
+              "value": "SINGLE_USE_PLASTIC",
+              "label": "Disposable plastic items, cups, cutlery, wipes"
+            }
+          ]
+        },
+        {
+          "id": "sold_to_consumers",
+          "type": "single_select",
+          "label": "In {country}, do these goods end up with ordinary shoppers, or with businesses?",
+          "required": true,
+          "options": [
+            { "value": "CONSUMERS", "label": "Ordinary shoppers" },
+            { "value": "BUSINESSES", "label": "Businesses" },
+            { "value": "BOTH", "label": "Both" },
+            { "value": "UNKNOWN", "label": "Not sure" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packaging",
+      "title": "The packaging",
+      "questions": [
+        {
+          "id": "materials",
+          "type": "multi_select",
+          "label": "What is your packaging made of?",
+          "help": "Everything that leaves your factory with the goods, including the outer carton and the pallet wrap.",
+          "required": true,
+          "min": 1,
+          "options": [
+            { "value": "PAPER_BOARD", "label": "Paper and board" },
+            { "value": "PLASTIC_FILM", "label": "Plastic film, bags or wrap" },
+            { "value": "PLASTIC_RIGID", "label": "Rigid plastic, bottles or trays" },
+            { "value": "WOOD", "label": "Wood or pallets" },
+            { "value": "METAL", "label": "Metal" },
+            { "value": "GLASS", "label": "Glass" },
+            { "value": "TEXTILE", "label": "Textile, jute or cotton bags" },
+            {
+              "value": "MIXED_LAMINATE",
+              "label": "Mixed or laminated, more than one material stuck together"
+            },
+            { "value": "UNKNOWN", "label": "Not sure" }
+          ]
+        },
+        {
+          "id": "weights_known",
+          "type": "single_select",
+          "label": "Do you know what your packaging weighs, per unit?",
+          "required": true,
+          "options": [
+            { "value": "TO_THE_GRAM", "label": "Yes, to the gram" },
+            { "value": "ROUGHLY", "label": "Roughly" },
+            { "value": "NO", "label": "No" }
+          ]
+        },
+        {
+          "id": "recycled_known",
+          "type": "single_select",
+          "label": "Do you know how much recycled material is in your plastic?",
+          "required": true,
+          "showIf": {
+            "question": "materials",
+            "op": "includes_any",
+            "value": ["PLASTIC_FILM", "PLASTIC_RIGID", "MIXED_LAMINATE"]
+          },
+          "options": [
+            { "value": "CERTIFIED", "label": "Yes, and we have a certificate" },
+            { "value": "ROUGHLY", "label": "Roughly" },
+            { "value": "NO", "label": "No" }
+          ]
+        },
+        {
+          "id": "food_contact",
+          "type": "single_select",
+          "label": "Does any of it touch food?",
+          "required": true,
+          "options": [
+            { "value": "YES", "label": "Yes" },
+            { "value": "SOME", "label": "Some of it" },
+            { "value": "NO", "label": "No" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "title": "Where you stand today",
+      "questions": [
+        {
+          "id": "existing_registrations",
+          "type": "multi_select",
+          "label": "Are you already registered anywhere for this?",
+          "required": true,
+          "min": 1,
+          "options": [
+            { "value": "DE", "label": "Germany" },
+            { "value": "FR", "label": "France" },
+            { "value": "GB", "label": "United Kingdom" },
+            { "value": "US", "label": "A United States state" },
+            { "value": "ELSEWHERE", "label": "Somewhere else" },
+            { "value": "NOWHERE", "label": "Nowhere" },
+            { "value": "UNKNOWN", "label": "Not sure" }
+          ]
+        },
+        {
+          "id": "has_ar",
+          "type": "single_select",
+          "label": "Has anyone been appointed to act for you in Europe?",
+          "help": "Some countries require a company established there to answer for you.",
+          "required": true,
+          "options": [
+            { "value": "YES", "label": "Yes" },
+            { "value": "NO", "label": "No" },
+            { "value": "UNKNOWN", "label": "Not sure" }
+          ]
+        },
+        {
+          "id": "buyer_asked",
+          "type": "single_select",
+          "label": "Has a buyer asked you for a number or a declaration?",
+          "required": true,
+          "options": [
+            { "value": "ASKED_ANSWERED", "label": "Yes, and we answered" },
+            { "value": "ASKED_UNANSWERED", "label": "Yes, and we have not answered yet" },
+            { "value": "NOT_ASKED", "label": "No" }
+          ]
+        },
+        {
+          "id": "buyer_letter",
+          "type": "textarea",
+          "label": "If a buyer wrote to you about this, paste what they said.",
+          "help": "Optional. It helps us tell you exactly what they need.",
+          "required": false,
+          "maxLength": 4000,
+          "showIf": {
+            "question": "buyer_asked",
+            "op": "in",
+            "value": ["ASKED_ANSWERED", "ASKED_UNANSWERED"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "Where to send it",
+      "questions": [
+        {
+          "id": "contact_email",
+          "type": "email",
+          "label": "Where should the result go?",
+          "help": "One email with your result. We do not sell your address and we do not send newsletters.",
+          "required": true,
+          "maxLength": 320
+        },
+        {
+          "id": "contact_phone",
+          "type": "tel",
+          "label": "Phone or WhatsApp, if you want us to call.",
+          "required": false,
+          "maxLength": 32
+        }
+      ]
+    }
+  ]
+}
